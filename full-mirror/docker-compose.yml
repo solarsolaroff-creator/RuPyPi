@@ -1,0 +1,22 @@
+services:
+  bandersnatch:
+    image: pypa/bandersnatch:latest
+    container_name: rupypi
+    volumes:
+      - ./bandersnatch.conf:/etc/bandersnatch.conf:ro
+      - ./data:/srv/pypi
+    command: bandersnatch mirror
+    restart: unless-stopped
+
+  # Веб-сервер для отдачи зеркала по HTTP (Simple API)
+  nginx:
+    image: nginx:alpine
+    container_name: rupypi-nginx
+    depends_on:
+      - bandersnatch
+    ports:
+      - "8080:80"
+    volumes:
+      - ./data/web:/usr/share/nginx/html:ro
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    restart: unless-stopped
