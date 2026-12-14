@@ -11,8 +11,23 @@
 
 Требования: Python 3.
 
+Запуск напрямую:
+
 ```bash
-python3 server.py --host 0.0.0.0 --port 8080
+python3 server.py serve --host 0.0.0.0 --port 8080
+```
+
+Или как команда (после установки пакета):
+
+```bash
+pip install -e .
+rupypi serve --host 0.0.0.0 --port 8080
+```
+
+Также работает:
+
+```bash
+python3 -m rupypi serve --host 0.0.0.0 --port 8080
 ```
 
 После запуска зеркало будет доступно по адресу:

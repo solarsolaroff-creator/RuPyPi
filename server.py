@@ -284,15 +284,7 @@ class MirrorHandler(BaseHTTPRequestHandler):
             shutil.copyfileobj(f, self.wfile, length=1024 * 256)
 
 
-def main() -> None:
-    parser = argparse.ArgumentParser(description="Simple caching PyPI mirror/proxy")
-    parser.add_argument("--host", default="127.0.0.1", help="Host to bind (default: 127.0.0.1)")
-    parser.add_argument("--port", type=int, default=8080, help="Port to bind (default: 8080)")
-    parser.add_argument("--upstream", default=DEFAULT_UPSTREAM, help="Upstream PyPI base URL (default: https://pypi.org)")
-    parser.add_argument("--cache", default="./cache", help="Cache directory (default: ./cache)")
-    parser.add_argument("--timeout", type=int, default=60, help="Upstream timeout in seconds (default: 60)")
-    args = parser.parse_args()
-
+def _cmd_serve(args: argparse.Namespace) -> None:
     cache_dir = Path(args.cache).resolve()
     cache_dir.mkdir(parents=True, exist_ok=True)
 
@@ -303,7 +295,7 @@ def main() -> None:
         "timeout": args.timeout,
     }
 
-    print("PyPI Russia Mirror (caching proxy)")
+    print("RuPyPI - caching PyPI mirror/proxy")
     print(f"  Listening:  http://{args.host}:{args.port}/simple/")
     print(f"  Upstream:   {args.upstream.rstrip('/')}")
     print(f"  Cache dir:  {cache_dir}")
@@ -320,6 +312,57 @@ def main() -> None:
         print("\nStopping...")
     finally:
         server.server_close()
+
+
+def _cmd_pip_config(args: argparse.Namespace) -> None:
+    host = args.host
+    port = args.port
+    url = f"http://{host}:{port}/simple/"
+    print("# pip config (one-time install):")
+    print(f"pip install -i {url} --trusted-host {host} <package>")
+    print()
+    print("# pip config (persistent):")
+    print(f"pip config set global.index-url {url}")
+    print(f"pip config set global.trusted-host {host}")
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="rupypi",
+        description="RuPyPI - caching PyPI mirror/proxy for Russia",
+    )
+    parser.add_argument("--version", action="version", version="rupypi 0.1.0")
+
+    sub = parser.add_subparsers(dest="command")
+
+    serve = sub.add_parser("serve", help="Run the caching PyPI mirror/proxy")
+    serve.add_argument("--host", default="127.0.0.1", help="Host to bind (default: 127.0.0.1)")
+    serve.add_argument("--port", type=int, default=8080, help="Port to bind (default: 8080)")
+    serve.add_argument("--upstream", default=DEFAULT_UPSTREAM, help="Upstream PyPI base URL (default: https://pypi.org)")
+    serve.add_argument("--cache", default="./cache", help="Cache directory (default: ./cache)")
+    serve.add_argument("--timeout", type=int, default=60, help="Upstream timeout in seconds (default: 60)")
+    serve.set_defaults(func=_cmd_serve)
+
+    cfg = sub.add_parser("pip-config", help="Print pip configuration for this mirror")
+    cfg.add_argument("--host", default="127.0.0.1", help="Mirror host (default: 127.0.0.1)")
+    cfg.add_argument("--port", type=int, default=8080, help="Mirror port (default: 8080)")
+    cfg.set_defaults(func=_cmd_pip_config)
+
+    return parser
+
+
+def main(argv: list[str] | None = None) -> None:
+    parser = build_parser()
+    # Default to `serve` when no subcommand is provided, preserving simple usage.
+    raw = list(sys.argv[1:] if argv is None else argv)
+    if not raw or raw[0] not in {"serve", "pip-config", "-h", "--help", "--version"}:
+        raw = ["serve"] + raw
+    args = parser.parse_args(raw)
+    func = getattr(args, "func", None)
+    if func is None:
+        parser.print_help()
+        return
+    func(args)
 
 
 if __name__ == "__main__":
