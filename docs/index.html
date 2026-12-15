@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>RuPyPI — PyPI-зеркало для России</title>
+  <meta name="description" content="RuPyPI — кэширующее PyPI-зеркало/прокси для России. Быстрый доступ к Python-пакетам через свой сервер с локальным кэшированием." />
+  <style>
+    :root {
+      --bg: #0b1020;
+      --bg2: #121a30;
+      --card: #151d35;
+      --text: #eef3ff;
+      --muted: #a9b7d6;
+      --accent: #5ee38c;
+      --accent2: #4db8ff;
+      --border: #243055;
+      --code: #0a0f1e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: linear-gradient(180deg, #0b1020 0%, #0e1630 100%);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 24px 16px 64px; }
+    .hero {
+      padding: 40px 0 20px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 6px 10px;
+      border: 1px solid #2a6a4a;
+      color: #bff7d4;
+      background: rgba(94,227,140,0.08);
+      border-radius: 999px;
+      font-size: 13px;
+      margin-bottom: 16px;
+    }
+    h1 {
+      font-size: clamp(36px, 8vw, 64px);
+      line-height: 1.05;
+      margin: 0 0 12px;
+      letter-spacing: -0.02em;
+    }
+    .lead {
+      font-size: 18px;
+      color: var(--muted);
+      max-width: 760px;
+      margin: 0 0 24px;
+    }
+    .actions { display: flex; gap: 12px; flex-wrap: wrap; margin: 24px 0; }
+    .btn {
+      display: inline-block;
+      padding: 12px 18px;
+      border-radius: 10px;
+      text-decoration: none;
+      font-weight: 600;
+      border: 1px solid var(--border);
+    }
+    .btn-primary { background: var(--accent); color: #072012; border-color: transparent; }
+    .btn-secondary { background: transparent; color: var(--text); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin: 24px 0; }
+    .card {
+      background: rgba(21, 29, 53, 0.8);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+    }
+    .card h3 { margin: 0 0 8px; font-size: 18px; }
+    .card p { margin: 0; color: var(--muted); }
+    h2 { margin: 36px 0 14px; font-size: 28px; }
+    pre {
+      background: var(--code);
+      border: 1px solid var(--border);
+      padding: 16px;
+      border-radius: 12px;
+      overflow-x: auto;
+      margin: 12px 0;
+    }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 14px; }
+    .muted { color: var(--muted); }
+    .cmds { display: grid; gap: 10px; }
+    .cmd {
+      background: rgba(10,15,30,0.7);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .cmd code { color: #d9fbe7; }
+    .cmd span { display: block; color: var(--muted); margin-top: 4px; font-size: 14px; }
+    footer { margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--border); color: var(--muted); font-size: 14px; }
+    a { color: #8fd3ff; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="hero">
+      <div class="badge">Открытый проект • Python • PyPI mirror</div>
+      <h1>RuPyPI</h1>
+      <p class="lead">
+        Кэширующее PyPI-зеркало/прокси для России. Быстрый доступ к Python-пакетам
+        через свой сервер с локальным кэшированием.
+      </p>
+      <div class="actions">
+        <a class="btn btn-primary" href="https://pypi.org/project/rupypi/" target="_blank" rel="noreferrer">PyPI</a>
+        <a class="btn btn-secondary" href="https://github.com/solarsolaroff-creator/RuPyPi" target="_blank" rel="noreferrer">GitHub</a>
+      </div>
+      <pre><code>pip install rupypi</code></pre>
+    </section>
+
+    <div class="grid">
+      <div class="card">
+        <h3>Кэширующий прокси</h3>
+        <p>Поднимает локальное зеркало PyPI Simple API и кэширует пакеты на диск.</p>
+      </div>
+      <div class="card">
+        <h3>Простой запуск</h3>
+        <p>Одна команда для старта. Без внешних зависимостей, только Python 3.</p>
+      </div>
+      <div class="card">
+        <h3>CLI</h3>
+        <p>Команды для запуска, диагностики, поиска пакетов, скачивания и работы с кэшем.</p>
+      </div>
+    </div>
+
+    <h2>Быстрый старт</h2>
+    <pre><code>pip install rupypi
+rupypi serve --host 0.0.0.0 --port 8080</code></pre>
+    <p class="muted">После запуска зеркало будет доступно по адресу <code>http://127.0.0.1:8080/simple/</code>.</p>
+
+    <h2>Подключение pip</h2>
+    <pre><code>pip install -i http://127.0.0.1:8080/simple/ --trusted-host 127.0.0.1 requests</code></pre>
+    <p class="muted">Или настроить постоянно:</p>
+    <pre><code>pip config set global.index-url http://127.0.0.1:8080/simple/
+pip config set global.trusted-host 127.0.0.1</code></pre>
+
+    <h2>Команды</h2>
+    <div class="cmds">
+      <div class="cmd"><code>rupypi serve --host 0.0.0.0 --port 8080</code><span>Запустить зеркало/прокси</span></div>
+      <div class="cmd"><code>rupypi pip-config --host 127.0.0.1 --port 8080</code><span>Показать готовые настройки для pip</span></div>
+      <div class="cmd"><code>rupypi info requests</code><span>Информация о пакете</span></div>
+      <div class="cmd"><code>rupypi versions requests</code><span>Список версий</span></div>
+      <div class="cmd"><code>rupypi download requests --dest ./downloads</code><span>Скачать файлы релиза</span></div>
+      <div class="cmd"><code>rupypi search flask --limit 20</code><span>Поиск по именам пакетов</span></div>
+      <div class="cmd"><code>rupypi cache size</code><span>Размер локального кэша</span></div>
+      <div class="cmd"><code>rupypi doctor</code><span>Проверка окружения и доступа к upstream</span></div>
+    </div>
+
+    <h2>Полное зеркало</h2>
+    <p class="muted">
+      Для полноценного зеркалирования всего PyPI в репозитории есть конфигурация на базе
+      <code>bandersnatch</code> (папка <code>full-mirror/</code>). Полная копия требует очень много места (терабайты).
+    </p>
+
+    <footer>
+      <div>RuPyPI • <a href="https://github.com/solarsolaroff-creator/RuPyPi">GitHub</a> • <a href="https://pypi.org/project/rupypi/">PyPI</a></div>
+      <div style="margin-top:8px;">Сделано для быстрого доступа к Python-пакетам.</div>
+    </footer>
+  </div>
+</body>
+</html>
