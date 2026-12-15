@@ -84,7 +84,7 @@
         <input id="q" type="search" placeholder="Поиск проектов (например: requests, flask, numpy)" aria-label="Поиск пакетов" />
         <button type="submit">Найти</button>
       </form>
-      <div class="hint">Поиск работает по имени пакета через PyPI JSON API. Можно ввести точное имя пакета.</div>
+      <div class="hint">Все данные о пакетах загружаются с официального сайта <a href="https://pypi.org" target="_blank" rel="noreferrer">pypi.org</a> (JSON API). Введите точное имя пакета.</div>
     </div>
   </section>
 
@@ -139,28 +139,67 @@ pip config set global.trusted-host HOST</div>
     function esc(s) {
       return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     }
+    function fmtSize(n){
+      if(!n && n!==0) return '-';
+      const u=['B','KB','MB','GB']; let v=Number(n), i=0;
+      while(v>=1024 && i<u.length-1){v/=1024;i++;}
+      return (i===0?String(Math.round(v)):v.toFixed(1))+' '+u[i];
+    }
 
     function renderPackage(data) {
       const info = data.info || {};
+      const releases = data.releases || {};
+      const urls = data.urls || [];
       const name = info.name || q.value.trim();
       const version = info.version || '-';
       const summary = info.summary || 'Без описания';
-      const home = info.home_page || info.project_url || (info.project_urls && (info.project_urls.Homepage || info.project_urls.Source)) || '';
-      const url = info.package_url || `https://pypi.org/project/${encodeURIComponent(name)}/`;
+      const home = info.home_page || info.project_url || (info.project_urls && (info.project_urls.Homepage || info.project_urls.Source || info.project_urls.Repository)) || '';
+      const pypiUrl = info.package_url || `https://pypi.org/project/${encodeURIComponent(name)}/`;
+      const versions = Object.keys(releases).filter(v => (releases[v]||[]).length > 0).slice(-10).reverse();
+      const projectUrls = info.project_urls || {};
+
+      const filesHtml = urls.length ? `
+        <div style="margin-top:14px;">
+          <div class="pkg-meta" style="margin-bottom:8px;"><strong>Файлы релиза (официальный PyPI)</strong></div>
+          ${urls.map(f => `
+            <div style="padding:8px 0;border-top:1px solid #eceff3;font-size:14px;">
+              <div><a href="${esc(f.url)}" target="_blank" rel="noreferrer">${esc(f.filename || 'file')}</a></div>
+              <div class="pkg-meta">${esc(f.packagetype || '-')} · ${esc(fmtSize(f.size))} · Python: ${esc(f.requires_python || 'any')}</div>
+            </div>
+          `).join('')}
+        </div>` : '';
+
+      const versionsHtml = versions.length ? `
+        <div style="margin-top:14px;">
+          <div class="pkg-meta" style="margin-bottom:8px;"><strong>Последние версии</strong></div>
+          <div>${versions.map(v => `<span class="pill">${esc(v)}</span>`).join(' ')}</div>
+        </div>` : '';
+
+      const linksHtml = Object.keys(projectUrls).length ? `
+        <div style="margin-top:14px;">
+          <div class="pkg-meta" style="margin-bottom:8px;"><strong>Ссылки проекта</strong></div>
+          <div style="font-size:14px;">${Object.entries(projectUrls).map(([k,v]) => `<div><span class="muted">${esc(k)}:</span> <a href="${esc(v)}" target="_blank" rel="noreferrer">${esc(v)}</a></div>`).join('')}</div>
+        </div>` : '';
+
       resultsEl.innerHTML = `
         <article class="pkg">
-          <div class="pkg-name"><a href="${esc(url)}" target="_blank" rel="noreferrer">${esc(name)}</a></div>
+          <div class="pkg-name"><a href="${esc(pypiUrl)}" target="_blank" rel="noreferrer">${esc(name)}</a> <span style="font-size:16px;color:#57606a;font-weight:400;">${esc(version)}</span></div>
           <div class="pkg-meta">
             <span class="pill">версия ${esc(version)}</span>
             ${info.requires_python ? `<span class="pill">Python ${esc(info.requires_python)}</span>` : ''}
-            ${info.license ? `<span class="pill">${esc(info.license)}</span>` : ''}
+            ${info.license ? `<span class="pill">${esc(String(info.license).slice(0,40))}</span>` : ''}
+            ${info.author ? `<span class="pill">автор: ${esc(String(info.author).slice(0,40))}</span>` : ''}
           </div>
           <p class="pkg-desc">${esc(summary)}</p>
+          <div class="install" style="margin-top:12px;">pip install ${esc(name)}</div>
           <p class="pkg-meta" style="margin-top:10px;">
-            Установка: <code>pip install ${esc(name)}</code>
-            ${home ? ` · <a href="${esc(home)}" target="_blank" rel="noreferrer">Сайт проекта</a>` : ''}
-            · <a href="https://pypi.org/project/${encodeURIComponent(name)}/" target="_blank" rel="noreferrer">Открыть на PyPI</a>
+            ${home ? `<a href="${esc(home)}" target="_blank" rel="noreferrer">Сайт проекта</a> · ` : ''}
+            <a href="${esc(pypiUrl)}" target="_blank" rel="noreferrer">Открыть на PyPI</a>
+            · <a href="https://pypi.org/pypi/${encodeURIComponent(name)}/json" target="_blank" rel="noreferrer">JSON (официальный API)</a>
           </p>
+          ${versionsHtml}
+          ${filesHtml}
+          ${linksHtml}
         </article>
       `;
     }
@@ -169,14 +208,17 @@ pip config set global.trusted-host HOST</div>
       const term = (name || '').trim();
       if (!term) return;
       statusEl.className = 'loader';
-      statusEl.textContent = 'Ищу пакет...';
+      statusEl.textContent = 'Загружаю данные с pypi.org...';
       resultsEl.innerHTML = '';
       try {
-        const r = await fetch(`https://pypi.org/pypi/${encodeURIComponent(term)}/json`);
+        // Данные берутся из официального PyPI JSON API
+        const r = await fetch(`https://pypi.org/pypi/${encodeURIComponent(term)}/json`, {
+          headers: { 'Accept': 'application/json' }
+        });
         if (!r.ok) {
           if (r.status === 404) {
             statusEl.className = 'empty';
-            statusEl.innerHTML = `Пакет <strong>${esc(term)}</strong> не найден по точному имени. ` +
+            statusEl.innerHTML = `Пакет <strong>${esc(term)}</strong> не найден по точному имени на официальном PyPI. ` +
               `<a href="https://pypi.org/search/?q=${encodeURIComponent(term)}" target="_blank" rel="noreferrer">Искать на PyPI</a>`;
             return;
           }
@@ -184,11 +226,11 @@ pip config set global.trusted-host HOST</div>
         }
         const data = await r.json();
         statusEl.className = 'empty';
-        statusEl.innerHTML = `Найден пакет по точному имени: <strong>${esc(data.info?.name || term)}</strong>`;
+        statusEl.innerHTML = `Данные загружены с официального <strong>pypi.org</strong> · пакет: <strong>${esc(data.info?.name || term)}</strong>`;
         renderPackage(data);
       } catch (e) {
         statusEl.className = 'empty';
-        statusEl.innerHTML = `Не удалось получить данные напрямую. ` +
+        statusEl.innerHTML = `Не удалось получить данные с pypi.org. ` +
           `<a href="https://pypi.org/search/?q=${encodeURIComponent(term)}" target="_blank" rel="noreferrer">Открыть поиск на PyPI</a>`;
       }
     }
@@ -205,6 +247,11 @@ pip config set global.trusted-host HOST</div>
         search(a.dataset.q);
       });
     });
+
+    // Автозагрузка примера из URL (?q=...)
+    const params = new URLSearchParams(location.search);
+    const initial = params.get('q') || params.get('name');
+    if (initial) { q.value = initial; search(initial); }
   </script>
 </body>
 </html>
