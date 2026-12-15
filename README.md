@@ -2,41 +2,45 @@
 
 **RuPyPI** — кэширующее PyPI-зеркало/прокси для России: быстрый доступ к Python-пакетам через свой сервер с локальным кэшированием.
 
-Репозиторий содержит два варианта:
+Репозиторий содержит:
 
-- **`server.py`** — лёгкий кэширующий прокси (быстрый старт, без зависимостей).
-- **`full-mirror/`** — конфигурация полного зеркала PyPI на базе `bandersnatch` (для сервера с большим диском).
+- **`rupypi/`** (и `server.py`) — CLI и кэширующий прокси.
+- **`full-mirror/`** — конфигурация полного зеркала PyPI на базе `bandersnatch`.
 
-## Быстрый старт (кэширующий прокси)
-
-Требования: Python 3.
-
-Запуск напрямую:
-
-```bash
-python3 server.py serve --host 0.0.0.0 --port 8080
-```
-
-Или как команда (после установки пакета):
+## Установка
 
 ```bash
 pip install -e .
-rupypi serve --host 0.0.0.0 --port 8080
 ```
 
-Также работает:
+После этого доступна команда `rupypi`.
+
+## Команды
+
+```bash
+rupypi serve --host 0.0.0.0 --port 8080   # Запустить зеркало/прокси
+rupypi pip-config --host 127.0.0.1 --port 8080  # Показать настройки pip
+rupypi info requests                      # Информация о пакете
+rupypi versions requests                  # Список версий пакета
+rupypi files requests                     # Файлы релиза
+rupypi download requests --dest ./downloads  # Скачать файлы релиза
+rupypi search flask --limit 20            # Поиск по именам пакетов
+rupypi cache size                         # Размер локального кэша
+rupypi cache list                         # Список файлов в кэше
+rupypi cache clear                        # Очистить кэш
+rupypi cache path                         # Путь к кэшу
+rupypi doctor                             # Проверка окружения и upstream
+rupypi --version                          # Версия
+```
+
+Также работает без установки:
 
 ```bash
 python3 -m rupypi serve --host 0.0.0.0 --port 8080
+python3 server.py serve --host 0.0.0.0 --port 8080
 ```
 
-После запуска зеркало будет доступно по адресу:
-
-```text
-http://127.0.0.1:8080/simple/
-```
-
-### Использование с pip
+## Использование с pip
 
 Одноразово:
 
@@ -63,15 +67,11 @@ pip config set global.trusted-host 127.0.0.1
 
 > Полная копия PyPI занимает очень много места (терабайты) и подходит только для сервера с большим хранилищем.
 
-Запуск через Docker:
-
 ```bash
 cd full-mirror
 mkdir -p data
 docker compose up -d
 ```
-
-Подробнее — в [`full-mirror/`](./full-mirror/).
 
 ## Развёртывание «для России»
 
