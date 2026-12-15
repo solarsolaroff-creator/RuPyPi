@@ -3,162 +3,208 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>RuPyPI — PyPI-зеркало для России</title>
-  <meta name="description" content="RuPyPI — кэширующее PyPI-зеркало/прокси для России. Быстрый доступ к Python-пакетам через свой сервер с локальным кэшированием." />
+  <title>RuPyPI · The Python Package Index (mirror)</title>
+  <meta name="description" content="RuPyPI — кэширующее PyPI-зеркало/прокси для России." />
   <style>
-    :root {
-      --bg: #0b1020;
-      --bg2: #121a30;
-      --card: #151d35;
-      --text: #eef3ff;
-      --muted: #a9b7d6;
-      --accent: #5ee38c;
-      --accent2: #4db8ff;
-      --border: #243055;
-      --code: #0a0f1e;
+    :root{
+      --bg:#f6f8fa; --panel:#fff; --text:#24292f; --muted:#57606a;
+      --line:#d0d7de; --blue:#006dad; --blue2:#0073b7; --yellow:#ffd343; --yellow2:#ffe873;
+      --green:#2a7b3f; --link:#006dad; --max:1080px;
     }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
-      background: linear-gradient(180deg, #0b1020 0%, #0e1630 100%);
-      color: var(--text);
-      line-height: 1.5;
-    }
-    .wrap { max-width: 980px; margin: 0 auto; padding: 24px 16px 64px; }
-    .hero {
-      padding: 40px 0 20px;
-    }
-    .badge {
-      display: inline-block;
-      padding: 6px 10px;
-      border: 1px solid #2a6a4a;
-      color: #bff7d4;
-      background: rgba(94,227,140,0.08);
-      border-radius: 999px;
-      font-size: 13px;
-      margin-bottom: 16px;
-    }
-    h1 {
-      font-size: clamp(36px, 8vw, 64px);
-      line-height: 1.05;
-      margin: 0 0 12px;
-      letter-spacing: -0.02em;
-    }
-    .lead {
-      font-size: 18px;
-      color: var(--muted);
-      max-width: 760px;
-      margin: 0 0 24px;
-    }
-    .actions { display: flex; gap: 12px; flex-wrap: wrap; margin: 24px 0; }
-    .btn {
-      display: inline-block;
-      padding: 12px 18px;
-      border-radius: 10px;
-      text-decoration: none;
-      font-weight: 600;
-      border: 1px solid var(--border);
-    }
-    .btn-primary { background: var(--accent); color: #072012; border-color: transparent; }
-    .btn-secondary { background: transparent; color: var(--text); }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin: 24px 0; }
-    .card {
-      background: rgba(21, 29, 53, 0.8);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 20px;
-    }
-    .card h3 { margin: 0 0 8px; font-size: 18px; }
-    .card p { margin: 0; color: var(--muted); }
-    h2 { margin: 36px 0 14px; font-size: 28px; }
-    pre {
-      background: var(--code);
-      border: 1px solid var(--border);
-      padding: 16px;
-      border-radius: 12px;
-      overflow-x: auto;
-      margin: 12px 0;
-    }
-    code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 14px; }
-    .muted { color: var(--muted); }
-    .cmds { display: grid; gap: 10px; }
-    .cmd {
-      background: rgba(10,15,30,0.7);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px 14px;
-    }
-    .cmd code { color: #d9fbe7; }
-    .cmd span { display: block; color: var(--muted); margin-top: 4px; font-size: 14px; }
-    footer { margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--border); color: var(--muted); font-size: 14px; }
-    a { color: #8fd3ff; }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Source Sans Pro,Arial,sans-serif;color:var(--text);background:var(--bg);line-height:1.45}
+    a{color:var(--link);text-decoration:none}
+    a:hover{text-decoration:underline}
+    .topbar{background:#fff;border-bottom:1px solid var(--line)}
+    .topbar-inner{max-width:var(--max);margin:0 auto;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+    .brand{display:flex;align-items:center;gap:10px;font-weight:700;color:#333}
+    .logo{width:38px;height:38px;border-radius:8px;background:linear-gradient(135deg,#3776ab 0 50%,#ffd343 50% 100%);display:inline-flex;align-items:center;justify-content:center;color:#fff;font-size:18px;font-weight:800;box-shadow:inset 0 0 0 2px rgba(255,255,255,.25)}
+    .brand small{display:block;font-weight:400;color:var(--muted);font-size:12px}
+    .nav{display:flex;gap:14px;flex-wrap:wrap;font-size:14px}
+    .hero{background:linear-gradient(180deg,#eceff3 0%,#f6f8fa 100%);border-bottom:1px solid var(--line);padding:28px 16px 24px}
+    .hero-inner{max-width:var(--max);margin:0 auto}
+    .hero h1{margin:0 0 6px;font-size:34px;font-weight:600;color:#333}
+    .hero p{margin:0 0 18px;color:#4b5563;font-size:18px;max-width:760px}
+    .search{display:flex;gap:0;max-width:820px;background:#fff;border:1px solid #bfc7d1;border-radius:6px;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+    .search input{flex:1;min-width:0;padding:14px 14px;border:0;font-size:16px;outline:none}
+    .search button{padding:0 20px;border:0;border-left:1px solid #bfc7d1;background:#e9ecef;color:#333;font-size:16px;font-weight:600;cursor:pointer}
+    .search button:hover{background:#dde3ea}
+    .hint{margin-top:10px;color:var(--muted);font-size:14px}
+    .wrap{max-width:var(--max);margin:0 auto;padding:20px 16px 48px}
+    .layout{display:grid;grid-template-columns:2fr 1fr;gap:20px}
+    @media (max-width:860px){.layout{grid-template-columns:1fr}}
+    .card{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:18px}
+    .card h2,.card h3{margin:0 0 12px;font-weight:600}
+    .card h2{font-size:22px}
+    .card h3{font-size:18px}
+    .results{display:grid;gap:12px}
+    .pkg{padding:14px 0;border-bottom:1px solid #e6e9ee}
+    .pkg:last-child{border-bottom:0;padding-bottom:0}
+    .pkg-name{font-size:20px;font-weight:600}
+    .pkg-meta{color:var(--muted);font-size:13px;margin:4px 0}
+    .pkg-desc{margin:6px 0 0;color:#333}
+    .pill{display:inline-block;padding:2px 8px;border-radius:4px;background:#eef2f6;border:1px solid #dbe2ea;font-size:12px;color:#555;margin-right:6px}
+    .install{background:#f3f4f6;border:1px solid var(--line);border-radius:6px;padding:12px 14px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:14px;overflow-x:auto}
+    .side .install{margin:10px 0}
+    .muted{color:var(--muted)}
+    .list{margin:0;padding-left:18px}
+    .list li{margin:8px 0}
+    .stat{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #eceff3;font-size:14px}
+    .stat:last-child{border-bottom:0}
+    .footer{border-top:1px solid var(--line);background:#fff;padding:24px 16px;color:var(--muted);font-size:14px}
+    .footer-inner{max-width:var(--max);margin:0 auto;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+    .notice{background:#fff8db;border:1px solid #f2df8a;color:#6b5a00;padding:10px 12px;border-radius:6px;font-size:14px;margin-bottom:14px}
+    .empty{color:var(--muted);padding:10px 0}
+    .loader{color:var(--muted);padding:10px 0}
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <section class="hero">
-      <div class="badge">Открытый проект • Python • PyPI mirror</div>
-      <h1>RuPyPI</h1>
-      <p class="lead">
-        Кэширующее PyPI-зеркало/прокси для России. Быстрый доступ к Python-пакетам
-        через свой сервер с локальным кэшированием.
-      </p>
-      <div class="actions">
-        <a class="btn btn-primary" href="https://pypi.org/project/rupypi/" target="_blank" rel="noreferrer">PyPI</a>
-        <a class="btn btn-secondary" href="https://github.com/solarsolaroff-creator/RuPyPi" target="_blank" rel="noreferrer">GitHub</a>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="logo">Py</div>
+        <div>
+          RuPyPI
+          <small>кэширующее PyPI-зеркало для России</small>
+        </div>
       </div>
-      <pre><code>pip install rupypi</code></pre>
-    </section>
-
-    <div class="grid">
-      <div class="card">
-        <h3>Кэширующий прокси</h3>
-        <p>Поднимает локальное зеркало PyPI Simple API и кэширует пакеты на диск.</p>
-      </div>
-      <div class="card">
-        <h3>Простой запуск</h3>
-        <p>Одна команда для старта. Без внешних зависимостей, только Python 3.</p>
-      </div>
-      <div class="card">
-        <h3>CLI</h3>
-        <p>Команды для запуска, диагностики, поиска пакетов, скачивания и работы с кэшем.</p>
-      </div>
+      <nav class="nav">
+        <a href="https://pypi.org/project/rupypi/" target="_blank" rel="noreferrer">PyPI</a>
+        <a href="https://github.com/solarsolaroff-creator/RuPyPi" target="_blank" rel="noreferrer">GitHub</a>
+        <a href="#install">Установка</a>
+      </nav>
     </div>
-
-    <h2>Быстрый старт</h2>
-    <pre><code>pip install rupypi
-rupypi serve --host 0.0.0.0 --port 8080</code></pre>
-    <p class="muted">После запуска зеркало будет доступно по адресу <code>http://127.0.0.1:8080/simple/</code>.</p>
-
-    <h2>Подключение pip</h2>
-    <pre><code>pip install -i http://127.0.0.1:8080/simple/ --trusted-host 127.0.0.1 requests</code></pre>
-    <p class="muted">Или настроить постоянно:</p>
-    <pre><code>pip config set global.index-url http://127.0.0.1:8080/simple/
-pip config set global.trusted-host 127.0.0.1</code></pre>
-
-    <h2>Команды</h2>
-    <div class="cmds">
-      <div class="cmd"><code>rupypi serve --host 0.0.0.0 --port 8080</code><span>Запустить зеркало/прокси</span></div>
-      <div class="cmd"><code>rupypi pip-config --host 127.0.0.1 --port 8080</code><span>Показать готовые настройки для pip</span></div>
-      <div class="cmd"><code>rupypi info requests</code><span>Информация о пакете</span></div>
-      <div class="cmd"><code>rupypi versions requests</code><span>Список версий</span></div>
-      <div class="cmd"><code>rupypi download requests --dest ./downloads</code><span>Скачать файлы релиза</span></div>
-      <div class="cmd"><code>rupypi search flask --limit 20</code><span>Поиск по именам пакетов</span></div>
-      <div class="cmd"><code>rupypi cache size</code><span>Размер локального кэша</span></div>
-      <div class="cmd"><code>rupypi doctor</code><span>Проверка окружения и доступа к upstream</span></div>
-    </div>
-
-    <h2>Полное зеркало</h2>
-    <p class="muted">
-      Для полноценного зеркалирования всего PyPI в репозитории есть конфигурация на базе
-      <code>bandersnatch</code> (папка <code>full-mirror/</code>). Полная копия требует очень много места (терабайты).
-    </p>
-
-    <footer>
-      <div>RuPyPI • <a href="https://github.com/solarsolaroff-creator/RuPyPi">GitHub</a> • <a href="https://pypi.org/project/rupypi/">PyPI</a></div>
-      <div style="margin-top:8px;">Сделано для быстрого доступа к Python-пакетам.</div>
-    </footer>
   </div>
+
+  <section class="hero">
+    <div class="hero-inner">
+      <h1>Найдите, установите и опубликуйте Python-пакеты</h1>
+      <p>RuPyPI — зеркало/прокси PyPI с локальным кэшем. Помогает устанавливать пакеты стабильнее через свой сервер.</p>
+      <form class="search" id="searchForm">
+        <input id="q" type="search" placeholder="Поиск проектов (например: requests, flask, numpy)" aria-label="Поиск пакетов" />
+        <button type="submit">Найти</button>
+      </form>
+      <div class="hint">Поиск работает по имени пакета через PyPI JSON API. Можно ввести точное имя пакета.</div>
+    </div>
+  </section>
+
+  <main class="wrap">
+    <div class="layout">
+      <section class="card">
+        <h2>Результаты поиска</h2>
+        <div id="status" class="empty">Введите название пакета, например <a href="#" data-q="requests">requests</a>, <a href="#" data-q="flask">flask</a> или <a href="#" data-q="numpy">numpy</a>.</div>
+        <div id="results" class="results"></div>
+      </section>
+
+      <aside class="side" style="display:grid;gap:20px;">
+        <section class="card" id="install">
+          <h3>Установка RuPyPI</h3>
+          <div class="install">pip install rupypi</div>
+          <p class="muted" style="margin:10px 0 0;">Запуск зеркала:</p>
+          <div class="install">rupypi serve --host 0.0.0.0 --port 8080</div>
+        </section>
+
+        <section class="card">
+          <h3>Подключение pip</h3>
+          <div class="install">pip install -i http://HOST:8080/simple/ --trusted-host HOST &lt;package&gt;</div>
+          <p class="muted" style="margin:10px 0 0;">Постоянно:</p>
+          <div class="install">pip config set global.index-url http://HOST:8080/simple/
+pip config set global.trusted-host HOST</div>
+        </section>
+
+        <section class="card">
+          <h3>RuPyPI</h3>
+          <div class="stat"><span>Тип</span><strong>Кэширующий прокси</strong></div>
+          <div class="stat"><span>CLI</span><strong>rupypi</strong></div>
+          <div class="stat"><span>Пакет</span><strong><a href="https://pypi.org/project/rupypi/" target="_blank" rel="noreferrer">pypi.org/project/rupypi</a></strong></div>
+          <div class="stat"><span>Код</span><strong><a href="https://github.com/solarsolaroff-creator/RuPyPi" target="_blank" rel="noreferrer">GitHub</a></strong></div>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div>RuPyPI — неофициальный зеркальный инструмент для Python-пакетов.</div>
+      <div><a href="https://www.python.org/" target="_blank" rel="noreferrer">Python</a> · <a href="https://pypi.org/" target="_blank" rel="noreferrer">PyPI</a></div>
+    </div>
+  </footer>
+
+  <script>
+    const form = document.getElementById('searchForm');
+    const q = document.getElementById('q');
+    const statusEl = document.getElementById('status');
+    const resultsEl = document.getElementById('results');
+
+    function esc(s) {
+      return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+
+    function renderPackage(data) {
+      const info = data.info || {};
+      const name = info.name || q.value.trim();
+      const version = info.version || '-';
+      const summary = info.summary || 'Без описания';
+      const home = info.home_page || info.project_url || (info.project_urls && (info.project_urls.Homepage || info.project_urls.Source)) || '';
+      const url = info.package_url || `https://pypi.org/project/${encodeURIComponent(name)}/`;
+      resultsEl.innerHTML = `
+        <article class="pkg">
+          <div class="pkg-name"><a href="${esc(url)}" target="_blank" rel="noreferrer">${esc(name)}</a></div>
+          <div class="pkg-meta">
+            <span class="pill">версия ${esc(version)}</span>
+            ${info.requires_python ? `<span class="pill">Python ${esc(info.requires_python)}</span>` : ''}
+            ${info.license ? `<span class="pill">${esc(info.license)}</span>` : ''}
+          </div>
+          <p class="pkg-desc">${esc(summary)}</p>
+          <p class="pkg-meta" style="margin-top:10px;">
+            Установка: <code>pip install ${esc(name)}</code>
+            ${home ? ` · <a href="${esc(home)}" target="_blank" rel="noreferrer">Сайт проекта</a>` : ''}
+            · <a href="https://pypi.org/project/${encodeURIComponent(name)}/" target="_blank" rel="noreferrer">Открыть на PyPI</a>
+          </p>
+        </article>
+      `;
+    }
+
+    async function search(name) {
+      const term = (name || '').trim();
+      if (!term) return;
+      statusEl.className = 'loader';
+      statusEl.textContent = 'Ищу пакет...';
+      resultsEl.innerHTML = '';
+      try {
+        const r = await fetch(`https://pypi.org/pypi/${encodeURIComponent(term)}/json`);
+        if (!r.ok) {
+          if (r.status === 404) {
+            statusEl.className = 'empty';
+            statusEl.innerHTML = `Пакет <strong>${esc(term)}</strong> не найден по точному имени. ` +
+              `<a href="https://pypi.org/search/?q=${encodeURIComponent(term)}" target="_blank" rel="noreferrer">Искать на PyPI</a>`;
+            return;
+          }
+          throw new Error('HTTP ' + r.status);
+        }
+        const data = await r.json();
+        statusEl.className = 'empty';
+        statusEl.innerHTML = `Найден пакет по точному имени: <strong>${esc(data.info?.name || term)}</strong>`;
+        renderPackage(data);
+      } catch (e) {
+        statusEl.className = 'empty';
+        statusEl.innerHTML = `Не удалось получить данные напрямую. ` +
+          `<a href="https://pypi.org/search/?q=${encodeURIComponent(term)}" target="_blank" rel="noreferrer">Открыть поиск на PyPI</a>`;
+      }
+    }
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      search(q.value);
+    });
+
+    document.querySelectorAll('[data-q]').forEach(a => {
+      a.addEventListener('click', (e) => {
+        e.preventDefault();
+        q.value = a.dataset.q;
+        search(a.dataset.q);
+      });
+    });
+  </script>
 </body>
 </html>
