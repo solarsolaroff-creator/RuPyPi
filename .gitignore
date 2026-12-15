@@ -3,3 +3,8 @@ __pycache__/
 *.pyc
 full-mirror/data/
 .env
+
+# build artifacts
+*.egg-info/
+build/
+dist/
